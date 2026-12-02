@@ -11,6 +11,8 @@ public final class Config {
     static final String JDBC_URL = "jdbc:mariadb://localhost:3306/" + DB_NAME;
     static final Path BACKUP_DIR = Path.of(env("BACKUP_DIR", "backups"));
     static final int KEEP_BACKUPS = 7;
+    static final String JDBC_SERVER_URL = "jdbc:mariadb://localhost:3306/";
+    static final String RESTORE_DB = env("RESTORE_DB", "webshop_restore_test");
 
     private Config() {
     }
