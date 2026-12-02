@@ -5,6 +5,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class BackupService {
 
@@ -40,5 +45,28 @@ public class BackupService {
             System.out.println("Hinweis von mysqldump: " + meldung);
         }
         return target;
+    }
+
+    public List<Path> cleanup(int keep) throws IOException {
+        List<Path> geloescht = new ArrayList<>();
+        if (!Files.isDirectory(Config.BACKUP_DIR)) {
+            return geloescht;
+        }
+
+        List<Path> dumps;
+        try (Stream<Path> files = Files.list(Config.BACKUP_DIR)) {
+            dumps = files
+                    .filter(f -> f.getFileName().toString().startsWith(Config.DB_NAME + "_"))
+                    .filter(f -> f.getFileName().toString().endsWith(".sql"))
+                    .sorted(Comparator.comparing(f -> f.getFileName().toString()))
+                    .collect(Collectors.toList());
+        }
+
+        int zuLoeschen = dumps.size() - keep;
+        for (int i = 0; i < zuLoeschen; i++) {
+            Files.delete(dumps.get(i));
+            geloescht.add(dumps.get(i));
+        }
+        return geloescht;
     }
 }
