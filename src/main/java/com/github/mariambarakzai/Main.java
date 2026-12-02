@@ -2,10 +2,6 @@ package com.github.mariambarakzai;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.List;
 
 public class Main {
@@ -13,6 +9,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
         BackupService backup = new BackupService();
         RestoreService restore = new RestoreService();
+        RestoreVerifier verifier = new RestoreVerifier();
 
         Path datei = backup.backup();
         System.out.println("Backup erstellt: " + datei.getFileName()
@@ -24,16 +21,12 @@ public class Main {
         }
 
         Path neueste = restore.latestBackup();
-        System.out.println("Spiele zurueck: " + neueste.getFileName());
+        System.out.println("Spiele zurueck: " + neueste.getFileName() + "\n");
         restore.restore(neueste, Config.RESTORE_DB);
 
-        try (Connection con = DriverManager.getConnection(
-                Config.JDBC_SERVER_URL + Config.RESTORE_DB,
-                Config.DB_USER, Config.DB_PASSWORD);
-             Statement st = con.createStatement();
-             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM produkt")) {
-            rs.next();
-            System.out.println("Produkte in " + Config.RESTORE_DB + ": " + rs.getInt(1));
+        boolean ok = verifier.drucke(verifier.vergleiche(Config.DB_NAME, Config.RESTORE_DB));
+        if (!ok) {
+            System.exit(1);
         }
     }
 }
